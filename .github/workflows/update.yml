@@ -36,5 +36,5 @@ jobs:
 
       - name: Commit and push updated database
         run: |
-          git add firmwares.json docs || true
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Update firmwares and docs" && git push origin main)
+          git add firmwares.json docs images || true
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update firmwares, docs and images" && git push origin main)
