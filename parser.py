@@ -5,7 +5,7 @@ import time
 import requests
 from bs4 import BeautifulSoup
 
-TOPIC_URL = "https://4pda.to"
+TOPIC_URL = "https://4pda.to/forum/index.php?showtopic=1107394"
 BLACKLIST_AUTHORS = ["anotherside551"]
 
 # True = полностью не спавнить прошивки от @anotherside551
