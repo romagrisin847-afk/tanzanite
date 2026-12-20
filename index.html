@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Redmi Note 14 4G (tanzanite) — Прошивки, Ядра и Инструкции</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Unbounded', sans-serif;
+      background: #121316;
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+
+    /* Первый экран */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      width: 100%;
+      background: radial-gradient(circle at 50% 35%, #5c5e63 0%, #17181b 75%, #0d0e10 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 36px 24px 0;
+      overflow: hidden;
+    }
+
+    .top-pill {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 12px 36px;
+      border-radius: 50px;
+      text-align: center;
+      z-index: 10;
+    }
+    .top-pill-title { font-size: 15px; font-weight: 700; }
+    .top-pill-sub { font-size: 11px; color: rgba(255, 255, 255, 0.65); margin-top: 2px; }
+
+    .hero-container {
+      width: 100%;
+      max-width: 1200px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: center;
+      gap: 30px;
+      flex: 1;
+      z-index: 5;
+    }
+
+    .hero-text { padding-bottom: 60px; }
+    .hero-text h1 { font-size: clamp(28px, 4vw, 46px); font-weight: 700; line-height: 1.18; margin-bottom: 18px; }
+    .hero-text p { font-size: clamp(14px, 1.4vw, 17px); color: rgba(255, 255, 255, 0.8); line-height: 1.55; margin-bottom: 32px; }
+
+    .hero-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      color: #121316;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 16px 32px;
+      border-radius: 16px;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .hero-btn:hover { background: #e5e5e5; transform: translateY(-2px); }
+
+    .hero-phone-wrap { display: flex; justify-content: center; align-items: flex-end; height: 100%; }
+    .hero-phone {
+      width: 100%;
+      max-width: 390px;
+      transform: translateY(100%) rotate(-24deg);
+      opacity: 0;
+      animation: phoneFlyIn 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+      filter: drop-shadow(0 25px 45px rgba(0, 0, 0, 0.65));
+    }
+    @keyframes phoneFlyIn {
+      to { transform: translateY(14%) rotate(-24deg); opacity: 1; }
+    }
+
+    /* Каталог */
+    .catalog { max-width: 1100px; margin: 0 auto; padding: 80px 24px 100px; }
+    .catalog-header { text-align: center; margin-bottom: 36px; }
+    .catalog-header h2 { font-size: clamp(22px, 3vw, 34px); margin-bottom: 10px; }
+    .catalog-header p { font-size: 13px; color: rgba(255, 255, 255, 0.55); }
+
+    .search-box { max-width: 720px; margin: 0 auto 24px; }
+    .search-input {
+      width: 100%;
+      background: #000000;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-family: 'Unbounded', sans-serif;
+      font-size: 14px;
+      padding: 18px 24px;
+      border-radius: 16px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-input:focus { border-color: #ffffff; }
+
+    .filter-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 40px; }
+    .tag-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-family: 'Unbounded', sans-serif;
+      font-size: 12px;
+      padding: 9px 18px;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tag-btn:hover, .tag-btn.active { background: #ffffff; color: #121316; }
+
+    .firmware-list { display: grid; gap: 14px; }
+    .firmware-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 22px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .firmware-item:hover { background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.25); }
+
+    .firmware-item.is-unsafe {
+      border-color: rgba(239, 68, 68, 0.55);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .fw-badges { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .badge-cat { background: #2563eb; }
+    .badge-sub { background: rgba(255, 255, 255, 0.14); }
+    .badge-reg { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .badge-author { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+
+    .fw-title { font-size: 16px; font-weight: 600; line-height: 1.4; }
+
+    .warn-banner {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(220, 38, 38, 0.2);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      color: #fca5a5;
+      font-size: 12px;
+      line-height: 1.5;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .warn-icon {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .fw-download {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #ffffff;
+      color: #121316;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 14px 22px;
+      border-radius: 14px;
+      white-space: nowrap;
+      transition: opacity 0.2s;
+    }
+    .fw-download:hover { opacity: 0.85; }
+    .fw-download.btn-unsafe { background: #ef4444; color: #ffffff; }
+    .btn-icon {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+    }
+
+    .status-msg { text-align: center; padding: 40px; color: rgba(255, 255, 255, 0.55); font-size: 14px; }
+
+    @media (max-width: 860px) {
+      .hero-container { grid-template-columns: 1fr; text-align: center; padding-top: 40px; }
+      .hero-text { padding-bottom: 10px; }
+      .hero-phone { max-width: 280px; }
+      .firmware-item { flex-direction: column; align-items: flex-start; }
+      .fw-download { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <section class="hero">
+    <div class="top-pill">
+      <div class="top-pill-title">REDMI Note 14 4G</div>
+      <div class="top-pill-sub">tanzanite</div>
+    </div>
+
+    <div class="hero-container">
+      <div class="hero-text">
+        <h1>Прокачай свой Redmi Note 14 4G</h1>
+        <p>Все кастомные и официальные сборки, ядра, рекавери и инструкции для tanzanite в одном месте.</p>
+        <a href="#firmwares" class="hero-btn">
+          <img src="images/Download.png" alt="" class="btn-icon">
+          Перейти к прошивкам
+        </a>
+      </div>
+
+      <div class="hero-phone-wrap">
+        <img src="images/noroot.png" alt="Redmi Note 14 4G" class="hero-phone">
+      </div>
+    </div>
+  </section>
+
+  <section class="catalog" id="firmwares">
+    <div class="catalog-header">
+      <h2>База файлов и гайдов tanzanite</h2>
+      <p>Живой поиск по названию, региону, ядру или нику автора инструкции</p>
+    </div>
+
+    <div class="search-box">
+      <input type="text" id="searchInput" class="search-input" placeholder="Поиск (например: HyperOS, RU, PixelOS, OrangeFox, Root)...">
+    </div>
+
+    <div class="filter-tags" id="filterTags">
+      <button class="tag-btn active" data-cat="ALL">Все</button>
+      <button class="tag-btn" data-cat="Официальные">Официальные</button>
+      <button class="tag-btn" data-cat="Локализованные">Локализованные</button>
+      <button class="tag-btn" data-cat="Неофициальные">Неофициальные</button>
+      <button class="tag-btn" data-cat="Портированные">Портированные</button>
+      <button class="tag-btn" data-cat="Рекавери / Ядра">Рекавери / Ядра</button>
+      <button class="tag-btn" data-cat="Инструкции">Инструкции</button>
+    </div>
+
+    <div class="firmware-list" id="firmwareList"></div>
+  </section>
+
+  <script>
+    const FALLBACK_DATA = [
+      {
+        title: "Halcyon 17.0 Calla Beta | VANILLA/GMS | OFFICIAL | Android 17",
+        category: "Неофициальные",
+        subtag: "Android 17",
+        url: "https://hlcyn.org",
+        is4pda: false,
+        needReg: false,
+        author: "nathanzero00",
+        unsafe: false
+      },
+      {
+        title: "OrangeFox Recovery R11.3 (tanzanite)",
+        category: "Рекавери / Ядра",
+        subtag: "Recovery",
+        url: "https://4pda.to",
+        is4pda: true,
+        needReg: true,
+        author: null,
+        unsafe: false
+      },
+      {
+        title: "Получение root прав (путём патчинга Magisk / KSU / APatch)",
+        category: "Инструкции",
+        subtag: "Гайд",
+        url: "https://4pda.to",
+        is4pda: true,
+        needReg: true,
+        author: "Куратор темы",
+        unsafe: false
+      }
+    ];
+
+    let allData = FALLBACK_DATA;
+    let currentCategory = 'ALL';
+
+    const WARN_TEXT = 'Внимание! Прошивка этого авторства может вызвать тяжелые последствия: "кирпич" или еще хуже. Не рекомендуется к установке!';
+    const listEl = document.getElementById('firmwareList');
+    const searchInput = document.getElementById('searchInput');
+    const tagBtns = document.querySelectorAll('.tag-btn');
+
+    function renderList() {
+      const q = searchInput.value.toLowerCase().trim();
+      const filtered = allData.filter(item => {
+        const matchCat = currentCategory === 'ALL' || item.category === currentCategory;
+        const fullText = `${item.title} ${item.category} ${item.subtag} ${item.author || ''}`.toLowerCase();
+        return matchCat && fullText.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="status-msg">Ничего не найдено. Попробуйте изменить запрос или категорию.</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => {
+        const isUnsafe = item.unsafe || /anotherside551/i.test(`${item.title} ${item.author || ''}`);
+        return `
+        <div class="firmware-item ${isUnsafe ? 'is-unsafe' : ''}">
+          <div>
+            <div class="fw-badges">
+              <span class="badge badge-cat">${item.category}</span>
+              ${item.subtag && item.subtag !== item.category ? `<span class="badge badge-sub">${item.subtag}</span>` : ''}
+              ${item.author ? `<span class="badge badge-author">Автор: ${item.author}</span>` : ''}
+              ${item.needReg ? `<span class="badge badge-reg">Требуется регистрация на 4PDA</span>` : ''}
+            </div>
+            <div class="fw-title">${item.title}</div>
+            ${isUnsafe ? `
+              <div class="warn-banner">
+                <img src="images/Warning.png" alt="!" class="warn-icon">
+                <span>${WARN_TEXT}</span>
+              </div>
+            ` : ''}
+          </div>
+          <a href="${item.url}" target="_blank" rel="noopener"
+             class="fw-download ${isUnsafe ? 'btn-unsafe' : ''}"
+             ${isUnsafe ? `onclick="return confirm('${WARN_TEXT.replace(/"/g, '&quot;')}')"` : ''}>
+            <img src="images/Download.png" alt="" class="btn-icon">
+            ${item.is4pda ? 'Открыть на 4PDA' : 'Перейти / Скачать'}
+          </a>
+        </div>
+      `}).join('');
+    }
+
+    fetch('firmwares.json?v=' + Date.now())
+      .then(res => res.ok ? res.json() : Promise.reject())
+      .then(data => {
+        if (Array.isArray(data) && data.length > 0) {
+          allData = data;
+          renderList();
+        }
+      })
+      .catch(() => {});
+
+    renderList();
+    searchInput.addEventListener('input', renderList);
+
+    tagBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tagBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentCategory = btn.getAttribute('data-cat');
+        renderList();
+      });
+    });
+  </script>
+
+</body>
+</html>
