@@ -2,15 +2,21 @@ import os
 import re
 import json
 import time
-import hashlib
-from urllib.parse import urljoin, urlparse
-import requests
+from urllib.parse import urljoin
 from bs4 import BeautifulSoup
+
+# Пытаемся использовать curl_cffi для обхода Cloudflare/TLS 4PDA
+try:
+    from curl_cffi import requests as curl_requests
+    USE_CURL_CFFI = True
+except Exception:
+    import requests as curl_requests
+    USE_CURL_CFFI = False
 
 TOPIC_URL = "https://4pda.to/forum/index.php?showtopic=1107394"
 BLACKLIST_AUTHORS = ["anotherside551"]
 BLOCK_UNSAFE = True
-MAX_POSTS_TO_INSPECT = 40  # ограничение, чтобы Actions не шёл вечно
+MAX_POSTS = 45
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
@@ -27,14 +33,26 @@ if os.getenv("FORUM_MEMBER_ID") and os.getenv("FORUM_PASS_HASH"):
     }
 
 os.makedirs("docs", exist_ok=True)
-os.makedirs("images/screenshots", exist_ok=True)
 
-def fetch_soup(url):
-    resp = requests.get(url, headers=HEADERS, cookies=COOKIES, timeout=30)
-    print(f"GET {url} -> {resp.status_code}")
-    resp.raise_for_status()
-    resp.encoding = "windows-1251"
-    return BeautifulSoup(resp.text, "html.parser")
+def fetch_html(url):
+    print(f"GET {url}")
+    if USE_CURL_CFFI:
+        session = curl_requests.Session(impersonate="chrome")
+        resp = session.get(url, headers=HEADERS, cookies=COOKIES, timeout=35)
+    else:
+        resp = curl_requests.get(url, headers=HEADERS, cookies=COOKIES, timeout=35)
+
+    print(f" -> HTTP {resp.status_code}")
+    if resp.status_code != 200:
+        raise RuntimeError(f"HTTP {resp.status_code} для {url}")
+
+    # 4PDA отдаёт windows-1251
+    try:
+        resp.encoding = "windows-1251"
+        text = resp.text
+    except Exception:
+        text = resp.content.decode("windows-1251", errors="replace")
+    return BeautifulSoup(text, "html.parser")
 
 def contains_blacklisted(text):
     if not text:
@@ -56,74 +74,94 @@ def slugify(text, post_id=""):
         out = f"{out}-post{post_id}" if out else f"post-{post_id}"
     return out[:80] or "item"
 
-def extract_spoilers(post_block):
+def normalize_url(href):
+    if not href:
+        return ""
+    href = href.strip()
+    if href.startswith("//"):
+        return "https:" + href
+    if href.startswith("/"):
+        return "https://4pda.to" + href
+    if not href.startswith("http"):
+        return urljoin("https://4pda.to/forum/", href)
+    return href
+
+def extract_spoilers(container):
     result = {}
-    spoilers = post_block.select(".sp-wrap, .spoil, .post-block.spoil")
-    for sp in spoilers:
+    for sp in container.select(".sp-wrap, .spoil, .post-block.spoil"):
         head = sp.select_one(".sp-head, .block-title")
         body = sp.select_one(".sp-body, .block-body")
         if not head or not body:
             continue
-        title = re.sub(r"Спойлер\s*\([+-]\)", "", head.get_text(" ", strip=True)).strip(" ()")
-        result[title.lower()] = body
+        raw_title = head.get_text(" ", strip=True)
+        clean_title = re.sub(r"Спойлер\s*\([+-]\)", "", raw_title).strip(" ()+-").lower()
+        if clean_title:
+            result[clean_title] = body
     return result
 
-def download_screenshot(url, prefix):
-    try:
-        r = requests.get(url, headers=HEADERS, cookies=COOKIES, timeout=25)
-        if r.status_code != 200 or len(r.content) < 1500:
-            return None
-        ext = ".jpg"
-        ct = r.headers.get("Content-Type", "")
-        if "png" in ct: ext = ".png"
-        elif "webp" in ct: ext = ".webp"
-        name = f"{prefix}_{hashlib.md5(url.encode()).hexdigest()[:8]}{ext}"
-        path = os.path.join("images", "screenshots", name)
-        with open(path, "wb") as f:
-            f.write(r.content)
-        return f"images/screenshots/{name}"
-    except Exception as e:
-        print(f"img fail {url}: {e}")
-        return None
+def clean_text(text):
+    if not text:
+        return ""
+    lines = [line.strip() for line in text.splitlines()]
+    lines = [l for l in lines if l]
+    return "\n".join(lines).strip()
 
 def inspect_post(url):
     try:
-        soup = fetch_soup(url)
+        soup = fetch_html(url)
     except Exception as e:
-        print(f"post fetch error: {e}")
+        print(f"[post error] {url}: {e}")
         return None
 
-    post = soup.select_one("div[id^='entry']") or soup.select_one(".post_body") or soup.select_one(".postcolor")
+    # Ищем нужный пост по ID из URL/якоря
+    pid = ""
+    m = re.search(r"(?:entry|pid=|p=)(\d+)", url)
+    if m:
+        pid = m.group(1)
+
+    post = None
+    if pid:
+        post = (
+            soup.find(id=f"entry{pid}")
+            or soup.find(attrs={"data-post": pid})
+            or soup.find(id=f"pb-{pid}")
+        )
+    if not post:
+        post = soup.select_one("div[id^='entry']") or soup.select_one(".post_body") or soup.select_one(".postcolor")
+
     if not post:
         return None
 
-    # ID поста
-    pid = ""
-    m = re.search(r"(?:p|pid)=(\d+)", url)
-    if m: pid = m.group(1)
-    elif post.get("id"):
+    if not pid and post.get("id"):
         pid = re.sub(r"\D", "", post.get("id"))
 
-    author_el = post.select_one(".normalname a, .post-author a, span.normalname")
-    author = author_el.get_text(strip=True) if author_el else None
+    # Автор — строго реальный ник (normalname), без "Куратор темы"
+    author = None
+    author_el = post.select_one(".normalname a, .normalname, .post-author a")
+    if author_el:
+        a_text = author_el.get_text(strip=True)
+        if a_text and len(a_text) <= 40 and a_text.lower() not in ("куратор темы", "модератор"):
+            author = a_text
 
-    full_text = post.get_text("\n", strip=True)
+    full_text = clean_text(post.get_text("\n", strip=True))
     if contains_blacklisted(author) or contains_blacklisted(full_text):
         if BLOCK_UNSAFE:
             print(f"[BLOCKED] {url}")
             return None
 
-    # Заголовок / первая значимая строка
+    spoilers = extract_spoilers(post)
+
+    # Заголовок: первая осмысленная строка в посте (например "PixelOS 17.0 | GMS | UNOFFICIAL | Android 17 QPR0")
     title = ""
     for line in full_text.splitlines():
-        line = line.strip()
-        if not line or line.lower().startswith(("спойлер", "обновлено", "updated")):
+        low = line.lower()
+        if not line or low.startswith(("спойлер", "обновлено", "updated", "сообщение")):
             continue
-        if len(line) > 4:
-            title = line
+        if len(line) >= 5:
+            title = line[:120]
             break
     if not title:
-        title = "Прошивка tanzanite"
+        title = f"Прошивка #{pid}" if pid else "Запись tanzanite"
 
     updated = ""
     m_upd = re.search(r"(?:Updated|Обновлено)[:\s]*([0-9./-]{6,12})", full_text, re.I)
@@ -131,77 +169,100 @@ def inspect_post(url):
         updated = m_upd.group(1)
 
     android = ""
-    m_and = re.search(r"Android\s*([0-9]+(?:\s*QPR\d)?)", full_text, re.I)
+    m_and = re.search(r"Android\s*([0-9]+(?:\s*QPR\d+)?)", full_text, re.I)
     if m_and:
         android = f"Android {m_and.group(1)}"
 
-    spoilers = extract_spoilers(post)
-
     changes = ""
-    for key in ["изменения", "changelog", "что нового"]:
+    for key in ("изменения", "changelog", "что нового"):
         if key in spoilers:
-            changes = spoilers[key].get_text("\n", strip=True)
+            changes = clean_text(spoilers[key].get_text("\n", strip=True))
+            break
+
+    extra = ""
+    for key in ("дополнение", "примечание", "важно"):
+        if key in spoilers:
+            extra = clean_text(spoilers[key].get_text("\n", strip=True))
             break
 
     install_guide = ""
-    for key in ["инструкция по установке", "инструкция", "установка"]:
+    for key in ("инструкция по установке", "инструкция", "установка"):
         if key in spoilers:
-            install_guide = spoilers[key].get_text("\n", strip=True)
+            install_guide = clean_text(spoilers[key].get_text("\n", strip=True))
             break
 
     download_url = url
-    for key in ["скачать прошивку", "скачать", "download"]:
+    for key in ("скачать прошивку", "скачать", "download"):
         if key in spoilers:
             a = spoilers[key].find("a", href=True)
             if a:
-                download_url = urljoin(url, a["href"])
+                download_url = normalize_url(a["href"])
                 break
 
     screenshots = []
-    for key in ["скриншоты", "screenshots"]:
+    for key in ("скриншоты", "screenshots"):
         if key in spoilers:
             for img in spoilers[key].find_all("img", src=True):
-                src = urljoin("https://4pda.to", img["src"])
-                local = download_screenshot(src, f"post{pid or 'x'}")
-                if local:
-                    screenshots.append(local)
+                src = normalize_url(img["src"])
+                if src and src not in screenshots:
+                    screenshots.append(src)
+            # также ссылки на полноразмерные изображения
+            for a in spoilers[key].find_all("a", href=True):
+                href = normalize_url(a["href"])
+                if any(ext in href.lower() for ext in (".jpg", ".jpeg", ".png", ".webp")):
+                    if href not in screenshots:
+                        screenshots.append(href)
             break
 
-    # Логотип
     logo = ""
-    for key in ["логотип", "logo"]:
+    for key in ("логотип", "logo"):
         if key in spoilers:
             img = spoilers[key].find("img", src=True)
             if img:
-                local = download_screenshot(urljoin("https://4pda.to", img["src"]), f"logo{pid or 'x'}")
-                if local:
-                    logo = local
+                logo = normalize_url(img["src"])
             break
 
     # Категория
-    low = full_text.lower()
+    low_all = (title + " " + full_text).lower()
     category = "Неофициальные"
-    if "инструкция" in low and ("root" in low or "magisk" in low) and "прошивка" not in title.lower():
-        category = "Инструкции"
-    elif "recovery" in low or "рекавери" in low or "orangefox" in low or "twrp" in low:
+    if ("инструкция" in low_all or "гайд" in low_all) and any(w in low_all for w in ("root", "magisk", "apatch", "kernelsu", "прошивк")):
+        if "root" in low_all or "magisk" in low_all or "apatch" in low_all or "kernelsu" in low_all:
+            category = "Инструкции"
+    if any(w in low_all for w in ("orangefox", "twrp", "recovery", "рекавери")):
         category = "Рекавери / Ядра"
-    elif "официальн" in low or "official" in low:
+    elif "официальн" in low_all or "official" in low_all:
         category = "Официальные"
-    elif "портирован" in low:
+    elif "портирован" in low_all or "port" in low_all:
         category = "Портированные"
-    elif "локализован" in low:
+    elif "локализован" in low_all:
         category = "Локализованные"
 
     slug = slugify(title, pid)
     doc_file = f"docs/{slug}.md"
+
+    doc_lines = [f"# {title}", ""]
+    if author:
+        doc_lines.append(f"**Автор:** {author}")
+    if updated:
+        doc_lines.append(f"**Обновлено:** {updated}")
+    doc_lines.append("")
+    if extra:
+        doc_lines += ["## Дополнение", "", extra, ""]
+    if changes:
+        doc_lines += ["## Изменения", "", changes, ""]
+    if install_guide:
+        doc_lines += ["## Инструкция по установке", "", install_guide, ""]
+    if download_url:
+        doc_lines += ["## Ссылка на скачивание", "", download_url, ""]
+
     with open(doc_file, "w", encoding="utf-8") as f:
-        f.write(f"# {title}\n\n")
-        if updated:
-            f.write(f"**Обновлено:** {updated}\n\n")
-        if changes:
-            f.write("## Изменения\n\n" + changes + "\n\n")
-        if install_guide:
-            f.write("## Инструкция по установке\n\n" + install_guide + "\n")
+        f.write("\n".join(doc_lines))
+
+    desc = ""
+    if extra:
+        desc = extra
+    elif changes:
+        desc = changes.splitlines()[0]
 
     return {
         "id": f"post-{pid}" if pid else slug,
@@ -210,14 +271,14 @@ def inspect_post(url):
         "category": category,
         "subtag": android or category,
         "android": android,
-        "author": author,
+        "author": author,  # None, если ника нет
         "updated": updated,
         "url": url,
         "download_url": download_url,
         "is4pda": "4pda.to" in url or "4pda.ru" in url,
-        "needReg": True,
+        "needReg": "4pda.to" in url or "4pda.ru" in url,
         "unsafe": False,
-        "description": title,
+        "description": desc,
         "changes": changes,
         "install_guide": install_guide,
         "screenshots": screenshots,
@@ -227,88 +288,130 @@ def inspect_post(url):
     }
 
 def parse_header_links():
-    soup = fetch_soup(TOPIC_URL)
+    soup = fetch_html(TOPIC_URL)
     first_post = soup.select_one(".post_body, .postcolor, .post-body, div[id^='entry']")
     if not first_post:
         raise RuntimeError("Не найдена шапка темы")
 
+    spoilers = extract_spoilers(first_post)
     links = []
     seen = set()
-    for a in first_post.find_all("a", href=True):
-        href = urljoin("https://4pda.to", a["href"].strip())
-        text = a.get_text(" ", strip=True)
-        if not text or len(text) < 3:
+
+    def add_links_from_container(container, fallback_cat):
+        if not container:
+            return
+        for a in container.find_all("a", href=True):
+            href = normalize_url(a["href"])
+            text = a.get_text(" ", strip=True)
+            if not text or len(text) < 2:
+                continue
+            if href.startswith("#") or "javascript:" in href:
+                continue
+            if any(x in href for x in ("showuser=", "act=login", "act=reg", "rules")):
+                continue
+            if href in seen:
+                continue
+            seen.add(href)
+            links.append((text, href, fallback_cat))
+            if len(links) >= MAX_POSTS:
+                return
+
+    # Сначала ищем целевые спойлеры
+    for title, body in spoilers.items():
+        if any(skip in title for skip in ("важная информация", "драйверы", "скриншоты", "опрос")):
             continue
-        if href.startswith("#") or "javascript:" in href:
-            continue
-        if any(x in href for x in ["showuser=", "act=login", "act=reg", "rules"]):
-            continue
-        if href in seen:
-            continue
-        seen.add(href)
-        links.append((text, href))
-        if len(links) >= MAX_POSTS_TO_INSPECT:
-            break
+
+        cat = "Неофициальные"
+        if "инструкции" in title or "гайд" in title:
+            cat = "Инструкции"
+        elif "рекавери" in title or "ядра" in title:
+            cat = "Рекавери / Ядра"
+        elif "официальные" in title or any(x in title for x in ("global", "russia", "europe", "eea", "taiwan", "turkey", "indonesia")):
+            cat = "Официальные"
+        elif "локализованные" in title:
+            cat = "Локализованные"
+        elif "неофициальные" in title:
+            cat = "Неофициальные"
+        elif "портированные" in title:
+            cat = "Портированные"
+        elif "разное" in title:
+            cat = "Разное"
+
+        add_links_from_container(body, cat)
+
+    # Если в спойлерах ничего не нашли — берём все ссылки из шапки
+    if not links:
+        add_links_from_container(first_post, "Неофициальные")
+
     return links
 
 def main():
-    print("Старт парсинга шапки 4PDA...")
+    print("Старт парсинга 4PDA...")
     links = parse_header_links()
     print(f"Найдено ссылок в шапке: {len(links)}")
 
     items = []
     seen_slugs = set()
 
-    for text, href in links:
-        if "4pda.to" in href and ("entry" in href or "findpost" in href or "p=" in href):
+    for text, href, fallback_cat in links:
+        is_post_link = ("4pda.to" in href or "4pda.ru" in href) and any(x in href for x in ("entry", "findpost", "pid=", "p=", "st="))
+        if is_post_link:
             item = inspect_post(href)
             if item:
+                # Если категория получилась "Неофициальные", но из шапки явно другая — уточняем
+                if fallback_cat and fallback_cat != "Разное" and item["category"] == "Неофициальные":
+                    if fallback_cat in ("Инструкции", "Рекавери / Ядра", "Официальные", "Локализованные", "Портированные"):
+                        item["category"] = fallback_cat
                 if item["slug"] in seen_slugs:
                     continue
                 seen_slugs.add(item["slug"])
                 items.append(item)
-                time.sleep(0.3)
+                time.sleep(0.25)
         else:
             slug = slugify(text)
             if slug in seen_slugs:
                 continue
             seen_slugs.add(slug)
+
+            # Пытаемся вытащить ник автора из текста/ссылки, если он есть как @nick
+            m_auth = re.search(r"@([A-Za-z0-9_]{3,32})", text)
+            author = m_auth.group(1) if m_auth else None
+
+            android = ""
+            m_and = re.search(r"Android\s*([0-9]+(?:\s*QPR\d+)?)", text, re.I)
+            if m_and:
+                android = f"Android {m_and.group(1)}"
+
+            doc_file = f"docs/{slug}.md"
+            with open(doc_file, "w", encoding="utf-8") as f:
+                f.write(f"# {text}\n\n**Ссылка:** {href}\n")
+
             items.append({
                 "id": slug,
                 "slug": slug,
                 "title": text,
-                "category": "Неофициальные",
-                "subtag": "",
-                "android": "",
-                "author": None,
+                "category": fallback_cat or "Неофициальные",
+                "subtag": android or (fallback_cat or ""),
+                "android": android,
+                "author": author,  # только реальный ник, иначе None
                 "updated": "",
                 "url": href,
                 "download_url": href,
-                "is4pda": "4pda.to" in href,
-                "needReg": "4pda.to" in href,
+                "is4pda": "4pda.to" in href or "4pda.ru" in href,
+                "needReg": "4pda.to" in href or "4pda.ru" in href,
                 "unsafe": False,
                 "description": text,
                 "changes": "",
                 "install_guide": "",
                 "screenshots": [],
                 "logo": "",
-                "doc_file": f"docs/{slug}.md"
+                "doc_file": doc_file,
+                "doc_html_url": f"docs/{slug}.html"
             })
-
-    if not items:
-        if os.path.exists("firmwares.json"):
-            print("Новых записей нет, оставляем прежний firmwares.json")
-            return
-        raise RuntimeError("Не удалось собрать ни одной записи")
 
     with open("firmwares.json", "w", encoding="utf-8") as f:
         json.dump(items, f, ensure_ascii=False, indent=2)
-    print(f"Готово! Записей: {len(items)}")
+    print(f"Сохранено записей: {len(items)}")
 
 if __name__ == "__main__":
-    try:
-        main()
-    except Exception as e:
-        print(f"[ERROR] {e}")
-        if not os.path.exists("firmwares.json"):
-            raise
+    main()
