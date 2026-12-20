@@ -1,0 +1,37 @@
+name: Update Firmwares from 4PDA
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run 4PDA parser
+        env:
+          FORUM_MEMBER_ID: ${{ secrets.FORUM_MEMBER_ID }}
+          FORUM_PASS_HASH: ${{ secrets.FORUM_PASS_HASH }}
+        run: python parser.py
+
+      - name: Commit and push updated database
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add firmwares.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update firmwares" && git push)
