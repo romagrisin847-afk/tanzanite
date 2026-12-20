@@ -13,10 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
+        run: |
+          git clone --depth 1 https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git .
+          git config user.email "action@github.com"
+          git config user.name "GitHub Action"
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -36,7 +36,5 @@ jobs:
 
       - name: Commit and push updated database
         run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
           git add firmwares.json docs || true
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Update firmwares and docs" && git pull --rebase origin main && git push origin main)
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update firmwares and docs" && git push origin main)
