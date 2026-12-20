@@ -3,365 +3,1475 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Redmi Note 14 4G (tanzanite) — Прошивки, Ядра и Инструкции</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
+  <title>Redmi Note 14 4G (tanzanite) — Прошивки, Ядра, Рекавери и Гайды</title>
+  <meta name="description" content="База кастомных и официальных прошивок, ядер, рекавери и инструкций для Redmi Note 14 4G (tanzanite).">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@500;600;700;800&display=swap" rel="stylesheet">
+
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Unbounded', sans-serif;
-      background: #121316;
-      color: #ffffff;
-      overflow-x: hidden;
+    :root {
+      --bg: #0b0c10;
+      --bg-2: #12141a;
+      --panel: rgba(255, 255, 255, 0.045);
+      --panel-hover: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --text: #f5f7fb;
+      --muted: rgba(245, 247, 251, 0.62);
+      --blue: #3b82f6;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --violet: #8b5cf6;
+      --radius: 20px;
     }
 
-    /* Первый экран */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .fw-title, .top-pill-title, .btn, .badge, .tag-btn, .menu-trigger, .section-title {
+      font-family: 'Unbounded', sans-serif;
+    }
+
+    /* Фоновые анимированные пятна */
+    .bg-aurora {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 0%, #1b1e28 0%, #0b0c10 65%);
+    }
+    .bg-aurora::before, .bg-aurora::after {
+      content: "";
+      position: absolute;
+      width: 55vw;
+      height: 55vw;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.22;
+      animation: floatBlob 18s ease-in-out infinite alternate;
+    }
+    .bg-aurora::before {
+      background: #3b82f6;
+      top: -15vw;
+      left: -10vw;
+    }
+    .bg-aurora::after {
+      background: #8b5cf6;
+      bottom: -20vw;
+      right: -10vw;
+      animation-delay: -8s;
+    }
+    @keyframes floatBlob {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, 60px) scale(1.12); }
+    }
+
+    /* Навигация */
+    .navbar {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 1180px;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 14px;
+      border-radius: 20px;
+      background: rgba(15, 17, 22, 0.72);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #fff;
+      font-family: 'Unbounded', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .nav-brand-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.5);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      transition: all 0.2s;
+    }
+    .nav-link:hover { color: #fff; background: rgba(255,255,255,0.07); }
+
+    /* Кастомный селектор категорий */
+    .menu-wrap { position: relative; }
+    .menu-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-size: 11px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .menu-trigger:hover { background: rgba(255,255,255,0.14); border-color: var(--border-strong); }
+    .menu-trigger .chev { transition: transform 0.25s; font-size: 10px; }
+    .menu-wrap.open .menu-trigger .chev { transform: rotate(180deg); }
+
+    .menu-popover {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: 250px;
+      background: rgba(16, 18, 24, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+      opacity: 0;
+      transform: translateY(-8px) scale(0.97);
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 200;
+    }
+    .menu-wrap.open .menu-popover {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.18s;
+      text-align: left;
+    }
+    .menu-item:hover { background: rgba(255,255,255,0.08); }
+    .menu-item.active { background: rgba(59,130,246,0.22); color: #93c5fd; }
+    .menu-item-count {
+      font-size: 10px;
+      color: var(--muted);
+      background: rgba(255,255,255,0.08);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    /* Hero */
     .hero {
       position: relative;
       min-height: 100vh;
-      width: 100%;
-      background: radial-gradient(circle at 50% 35%, #5c5e63 0%, #17181b 75%, #0d0e10 100%);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       align-items: center;
-      padding: 36px 24px 0;
+      padding: 100px 24px 0;
       overflow: hidden;
     }
-
-    .top-pill {
-      background: rgba(255, 255, 255, 0.12);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      padding: 12px 36px;
-      border-radius: 50px;
-      text-align: center;
-      z-index: 10;
-    }
-    .top-pill-title { font-size: 15px; font-weight: 700; }
-    .top-pill-sub { font-size: 11px; color: rgba(255, 255, 255, 0.65); margin-top: 2px; }
-
     .hero-container {
       width: 100%;
-      max-width: 1200px;
+      max-width: 1180px;
       display: grid;
       grid-template-columns: 1.1fr 0.9fr;
       align-items: center;
-      gap: 30px;
+      gap: 32px;
       flex: 1;
       z-index: 5;
     }
-
-    .hero-text { padding-bottom: 60px; }
-    .hero-text h1 { font-size: clamp(28px, 4vw, 46px); font-weight: 700; line-height: 1.18; margin-bottom: 18px; }
-    .hero-text p { font-size: clamp(14px, 1.4vw, 17px); color: rgba(255, 255, 255, 0.8); line-height: 1.55; margin-bottom: 32px; }
-
-    .hero-btn {
+    .hero-badge {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      background: #ffffff;
-      color: #121316;
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 600;
-      padding: 16px 32px;
-      border-radius: 16px;
-      transition: transform 0.2s ease, background 0.2s ease;
+      gap: 8px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 18px;
+      animation: fadeUp 0.7s ease both;
     }
-    .hero-btn:hover { background: #e5e5e5; transform: translateY(-2px); }
+    .hero-badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 12px var(--green);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.75); }
+    }
 
-    .hero-phone-wrap { display: flex; justify-content: center; align-items: flex-end; height: 100%; }
+    .hero-text h1 {
+      font-size: clamp(30px, 4.4vw, 54px);
+      font-weight: 800;
+      line-height: 1.08;
+      margin-bottom: 18px;
+      letter-spacing: -0.02em;
+      animation: fadeUp 0.8s 0.08s ease both;
+    }
+    .hero-text h1 span {
+      background: linear-gradient(135deg, #60a5fa, #a78bfa, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-text p {
+      font-size: clamp(14px, 1.4vw, 17px);
+      color: rgba(255,255,255,0.76);
+      margin-bottom: 28px;
+      max-width: 520px;
+      animation: fadeUp 0.8s 0.16s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      animation: fadeUp 0.8s 0.24s ease both;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      background: #fff;
+      color: #0b0c10;
+      text-decoration: none;
+      border: none;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 14px 22px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.3);
+    }
+    .btn:hover { transform: translateY(-2px); background: #e9edf5; }
+    .btn-secondary {
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.15); }
+
+    .hero-phone-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      height: 100%;
+      position: relative;
+    }
+    .hero-phone-glow {
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(59,130,246,0.35), transparent 65%);
+      filter: blur(30px);
+      bottom: 10%;
+    }
     .hero-phone {
       width: 100%;
-      max-width: 390px;
-      transform: translateY(100%) rotate(-24deg);
+      max-width: 350px;
+      position: relative;
+      transform: translateY(100%) rotate(-20deg);
       opacity: 0;
-      animation: phoneFlyIn 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
-      filter: drop-shadow(0 25px 45px rgba(0, 0, 0, 0.65));
+      animation: phoneIn 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+      filter: drop-shadow(0 28px 50px rgba(0,0,0,0.75));
     }
-    @keyframes phoneFlyIn {
-      to { transform: translateY(14%) rotate(-24deg); opacity: 1; }
+    @keyframes phoneIn {
+      to { transform: translateY(12%) rotate(-20deg); opacity: 1; }
     }
 
-    /* Каталог */
-    .catalog { max-width: 1100px; margin: 0 auto; padding: 80px 24px 100px; }
-    .catalog-header { text-align: center; margin-bottom: 36px; }
-    .catalog-header h2 { font-size: clamp(22px, 3vw, 34px); margin-bottom: 10px; }
-    .catalog-header p { font-size: 13px; color: rgba(255, 255, 255, 0.55); }
+    /* Stats bar */
+    .stats-strip {
+      width: 100%;
+      max-width: 1180px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      padding: 16px 0 28px;
+      z-index: 6;
+    }
+    .stat-card {
+      background: rgba(255,255,255,0.045);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      backdrop-filter: blur(12px);
+    }
+    .stat-num {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
 
-    .search-box { max-width: 720px; margin: 0 auto 24px; }
+    /* Catalog */
+    .catalog {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 70px 24px 120px;
+    }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .section-title {
+      font-size: clamp(22px, 3vw, 34px);
+      margin-bottom: 6px;
+    }
+    .section-sub { font-size: 13px; color: var(--muted); }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+    }
     .search-input {
       width: 100%;
-      background: #000000;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #ffffff;
-      font-family: 'Unbounded', sans-serif;
-      font-size: 14px;
-      padding: 18px 24px;
-      border-radius: 16px;
+      background: rgba(5, 6, 9, 0.85);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      padding: 15px 44px 15px 18px;
+      border-radius: 14px;
       outline: none;
-      transition: border-color 0.2s;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
-    .search-input:focus { border-color: #ffffff; }
+    .search-input:focus {
+      border-color: rgba(96,165,250,0.8);
+      box-shadow: 0 0 0 4px rgba(59,130,246,0.15);
+    }
+    .search-clear {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 16px;
+      display: none;
+    }
+    .search-clear.show { display: block; }
 
-    .filter-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 40px; }
-    .tag-btn {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: #ffffff;
-      font-family: 'Unbounded', sans-serif;
+    .select-style {
+      background: rgba(5, 6, 9, 0.85);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
       font-size: 12px;
-      padding: 9px 18px;
-      border-radius: 30px;
+      padding: 14px 14px;
+      border-radius: 14px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      background: rgba(5, 6, 9, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .view-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    .view-btn.active { background: rgba(255,255,255,0.12); color: #fff; }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 26px;
+    }
+    .tag-btn {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-size: 10.5px;
+      padding: 8px 14px;
+      border-radius: 999px;
       cursor: pointer;
       transition: all 0.2s;
     }
-    .tag-btn:hover, .tag-btn.active { background: #ffffff; color: #121316; }
+    .tag-btn:hover { background: rgba(255,255,255,0.13); }
+    .tag-btn.active { background: #fff; color: #0b0c10; border-color: #fff; }
 
-    .firmware-list { display: grid; gap: 14px; }
-    .firmware-item {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+    /* Grid & List */
+    .fw-list.grid-view {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .fw-list.list-view { display: grid; gap: 12px; }
+
+    .fw-card {
+      position: relative;
+      background: var(--panel);
+      border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 22px 26px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s, border-color 0.25s, background 0.25s, box-shadow 0.25s;
+      opacity: 0;
+      transform: translateY(16px);
+      animation: cardIn 0.45s ease forwards;
+    }
+    @keyframes cardIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fw-card:hover {
+      background: var(--panel-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-4px);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+    }
+    .fw-card.is-unsafe {
+      border-color: rgba(239,68,68,0.6);
+      background: rgba(239,68,68,0.08);
+    }
+
+    .fw-cover {
+      height: 150px;
+      background: linear-gradient(135deg, #1b2233, #2a1f3d 55%, #161a24);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .fw-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.85;
+      transition: transform 0.4s ease;
+    }
+    .fw-card:hover .fw-cover img { transform: scale(1.06); }
+    .fw-cover-placeholder {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      color: rgba(255,255,255,0.18);
+      letter-spacing: 0.08em;
+    }
+    .fw-cover-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 20px;
-      transition: border-color 0.2s, background 0.2s;
-    }
-    .firmware-item:hover { background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.25); }
-
-    .firmware-item.is-unsafe {
-      border-color: rgba(239, 68, 68, 0.55);
-      background: rgba(239, 68, 68, 0.08);
+      gap: 6px;
     }
 
-    .fw-badges { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
     .badge {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 4px 9px;
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(10,12,16,0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #fff;
     }
-    .badge-cat { background: #2563eb; }
-    .badge-sub { background: rgba(255, 255, 255, 0.14); }
-    .badge-reg { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
-    .badge-author { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-cat { background: rgba(37, 99, 235, 0.9); border-color: transparent; }
+    .badge-sub { background: rgba(15, 23, 42, 0.8); }
+    .badge-reg { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border-color: rgba(245,158,11,0.4); }
+    .badge-author { background: rgba(16, 185, 129, 0.18); color: #34d399; border-color: rgba(16,185,129,0.35); }
+    .badge-android { background: rgba(139, 92, 246, 0.25); color: #c4b5fd; border-color: rgba(139,92,246,0.45); }
 
-    .fw-title { font-size: 16px; font-weight: 600; line-height: 1.4; }
+    .fw-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .fw-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    .fw-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
 
-    .warn-banner {
-      margin-top: 12px;
-      padding: 12px 16px;
-      border-radius: 12px;
-      background: rgba(220, 38, 38, 0.2);
-      border: 1px solid rgba(248, 113, 113, 0.5);
-      color: #fca5a5;
+    .fw-excerpt {
       font-size: 12px;
-      line-height: 1.5;
+      color: rgba(255,255,255,0.68);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .fw-screens {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .fw-screens::-webkit-scrollbar { height: 4px; }
+    .fw-screens::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 4px; }
+    .fw-screen-thumb {
+      height: 78px;
+      width: 42px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .fw-screen-thumb:hover { transform: scale(1.06); border-color: #fff; }
+
+    .fw-footer {
       display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 6px;
     }
-    .warn-icon {
-      width: 24px;
-      height: 24px;
-      object-fit: contain;
-      flex-shrink: 0;
+    .fw-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
     }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05);
+      color: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.14); border-color: var(--border-strong); transform: translateY(-1px); }
 
     .fw-download {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      background: #ffffff;
-      color: #121316;
+      gap: 7px;
+      background: #fff;
+      color: #0b0c10;
       text-decoration: none;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 14px 22px;
-      border-radius: 14px;
+      font-family: 'Unbounded', sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 11px;
       white-space: nowrap;
-      transition: opacity 0.2s;
+      transition: all 0.2s;
     }
-    .fw-download:hover { opacity: 0.85; }
-    .fw-download.btn-unsafe { background: #ef4444; color: #ffffff; }
-    .btn-icon {
-      width: 18px;
-      height: 18px;
-      object-fit: contain;
+    .fw-download:hover { opacity: 0.9; transform: translateY(-1px); }
+    .fw-download.btn-unsafe { background: var(--red); color: #fff; }
+    .btn-icon { width: 15px; height: 15px; object-fit: contain; }
+
+    /* List view adjustments */
+    .fw-list.list-view .fw-card {
+      flex-direction: row;
+      align-items: center;
+    }
+    .fw-list.list-view .fw-cover {
+      width: 170px;
+      height: 110px;
+      flex-shrink: 0;
+    }
+    .fw-list.list-view .fw-body { padding: 14px 18px; }
+    .fw-list.list-view .fw-screens { display: none; }
+    .fw-list.list-view .fw-footer { margin-top: 6px; }
+
+    /* Empty / Loading */
+    .status-box {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 50px 20px;
+      border-radius: 20px;
+      border: 1px dashed var(--border);
+      background: rgba(255,255,255,0.025);
+      color: var(--muted);
+      font-size: 13px;
     }
 
-    .status-msg { text-align: center; padding: 40px; color: rgba(255, 255, 255, 0.55); font-size: 14px; }
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 5, 8, 0.78);
+      backdrop-filter: blur(12px);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: auto; }
 
-    @media (max-width: 860px) {
-      .hero-container { grid-template-columns: 1fr; text-align: center; padding-top: 40px; }
-      .hero-text { padding-bottom: 10px; }
-      .hero-phone { max-width: 280px; }
-      .firmware-item { flex-direction: column; align-items: flex-start; }
-      .fw-download { width: 100%; }
+    .modal {
+      width: 100%;
+      max-width: 820px;
+      max-height: 90vh;
+      background: #111319;
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(20px) scale(0.97);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.65);
+    }
+    .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+
+    .modal-head {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      background: rgba(255,255,255,0.025);
+    }
+    .modal-title {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-size: 16px;
+      transition: background 0.2s;
+    }
+    .modal-close:hover { background: rgba(255,255,255,0.15); }
+
+    .modal-body {
+      padding: 20px 22px 26px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .modal-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .modal-section h4 {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #93c5fd;
+      margin-bottom: 10px;
+    }
+    .modal-text {
+      font-size: 13px;
+      color: rgba(255,255,255,0.82);
+      line-height: 1.65;
+      white-space: pre-wrap;
+    }
+    .modal-text a { color: #60a5fa; }
+    .modal-text code {
+      background: rgba(255,255,255,0.09);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 12px;
+    }
+    .modal-text ul { padding-left: 18px; }
+    .modal-text li { margin-bottom: 4px; }
+
+    .gallery {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .gallery img {
+      height: 260px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+    .gallery img:hover { transform: scale(1.02); border-color: #fff; }
+
+    .modal-footer {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+      background: rgba(255,255,255,0.02);
+    }
+
+    .warn-banner {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(220,38,38,0.18);
+      border: 1px solid rgba(248,113,113,0.5);
+      color: #fca5a5;
+      font-size: 12px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #fff;
+      color: #0b0c10;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 12px 20px;
+      border-radius: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 900;
+      box-shadow: 0 14px 35px rgba(0,0,0,0.5);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 30px 24px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .footer a { color: #fff; text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 900px) {
+      .hero-container { grid-template-columns: 1fr; text-align: center; padding-top: 30px; }
+      .hero-text p { margin-left: auto; margin-right: auto; }
+      .hero-actions { justify-content: center; }
+      .hero-phone { max-width: 250px; }
+      .stats-strip { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+      .fw-list.list-view .fw-card { flex-direction: column; align-items: stretch; }
+      .fw-list.list-view .fw-cover { width: 100%; height: 140px; }
+      .gallery img { height: 190px; }
     }
   </style>
 </head>
 <body>
 
-  <section class="hero">
-    <div class="top-pill">
-      <div class="top-pill-title">REDMI Note 14 4G</div>
-      <div class="top-pill-sub">tanzanite</div>
-    </div>
+  <div class="bg-aurora"></div>
 
+  <!-- Navbar -->
+  <header class="navbar">
+    <a href="#" class="nav-brand">
+      <span class="nav-brand-dot">T</span>
+      <span>tanzanite</span>
+    </a>
+
+    <nav class="nav-links">
+      <a href="#firmwares" class="nav-link">Каталог</a>
+      <a href="#firmwares" class="nav-link" onclick="setCategory('Инструкции')">Инструкции</a>
+      <a href="https://4pda.to/forum/index.php?showtopic=1107394" target="_blank" rel="noopener" class="nav-link">4PDA</a>
+    </nav>
+
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div class="menu-wrap" id="menuWrap">
+        <button class="menu-trigger" id="menuTrigger" type="button">
+          <span id="menuTriggerLabel">Все категории</span>
+          <span class="chev">▼</span>
+        </button>
+        <div class="menu-popover" id="menuPopover"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
     <div class="hero-container">
       <div class="hero-text">
-        <h1>Прокачай свой Redmi Note 14 4G</h1>
-        <p>Все кастомные и официальные сборки, ядра, рекавери и инструкции для tanzanite в одном месте.</p>
-        <a href="#firmwares" class="hero-btn">
-          <img src="images/Download.png" alt="" class="btn-icon">
-          Перейти к прошивкам
-        </a>
+        <div class="hero-badge">
+          <span class="hero-badge-dot"></span>
+          <span>Redmi Note 14 4G • tanzanite</span>
+        </div>
+        <h1>Прошивки, ядра и <span>гайды</span> для твоего смартфона</h1>
+        <p>Актуальная база кастомных и официальных сборок, рекавери, ядер и инструкций по установке. Скриншоты, изменения и прямые ссылки — всё в одном месте.</p>
+        <div class="hero-actions">
+          <a href="#firmwares" class="btn">
+            <img src="images/Download.png" alt="" class="btn-icon" onerror="this.style.display='none'">
+            Смотреть каталог
+          </a>
+          <a href="https://4pda.to/forum/index.php?showtopic=1107394" target="_blank" rel="noopener" class="btn btn-secondary">
+            Тема на 4PDA
+          </a>
+        </div>
       </div>
 
       <div class="hero-phone-wrap">
-        <img src="images/noroot.png" alt="Redmi Note 14 4G" class="hero-phone">
+        <div class="hero-phone-glow"></div>
+        <img src="images/noroot.png" alt="Redmi Note 14 4G" class="hero-phone" onerror="this.style.display='none'">
+      </div>
+    </div>
+
+    <div class="stats-strip">
+      <div class="stat-card">
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label">Всего записей</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statRoms">0</div>
+        <div class="stat-label">Прошивок</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statGuides">0</div>
+        <div class="stat-label">Инструкций</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statScreens">0</div>
+        <div class="stat-label">Скриншотов</div>
       </div>
     </div>
   </section>
 
-  <section class="catalog" id="firmwares">
-    <div class="catalog-header">
-      <h2>База файлов и гайдов tanzanite</h2>
-      <p>Живой поиск по названию, региону, ядру или нику автора инструкции</p>
+  <!-- Catalog -->
+  <main class="catalog" id="firmwares">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">База файлов tanzanite</h2>
+        <p class="section-sub">Живой поиск, фильтры и подробные карточки с инструкциями</p>
+      </div>
     </div>
 
-    <div class="search-box">
-      <input type="text" id="searchInput" class="search-input" placeholder="Поиск (например: HyperOS, RU, PixelOS, OrangeFox, Root)...">
+    <div class="controls">
+      <div class="search-wrap">
+        <input type="text" id="searchInput" class="search-input" placeholder="Поиск: PixelOS, HyperOS, OrangeFox, Magisk, Android 17...">
+        <button class="search-clear" id="searchClear" type="button">✕</button>
+      </div>
+
+      <select id="sortSelect" class="select-style" aria-label="Сортировка">
+        <option value="default">Сортировка по умолчанию</option>
+        <option value="title">По названию (А–Я)</option>
+        <option value="updated">Сначала новые</option>
+        <option value="category">По категории</option>
+      </select>
+
+      <div class="view-toggle" aria-label="Вид">
+        <button class="view-btn active" data-view="grid" title="Сетка">▦</button>
+        <button class="view-btn" data-view="list" title="Список">☰</button>
+      </div>
     </div>
 
-    <div class="filter-tags" id="filterTags">
-      <button class="tag-btn active" data-cat="ALL">Все</button>
-      <button class="tag-btn" data-cat="Официальные">Официальные</button>
-      <button class="tag-btn" data-cat="Локализованные">Локализованные</button>
-      <button class="tag-btn" data-cat="Неофициальные">Неофициальные</button>
-      <button class="tag-btn" data-cat="Портированные">Портированные</button>
-      <button class="tag-btn" data-cat="Рекавери / Ядра">Рекавери / Ядра</button>
-      <button class="tag-btn" data-cat="Инструкции">Инструкции</button>
-    </div>
+    <div class="chips-row" id="chipsRow"></div>
 
-    <div class="firmware-list" id="firmwareList"></div>
-  </section>
+    <div class="fw-list grid-view" id="firmwareList">
+      <div class="status-box">Загрузка базы прошивок...</div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>Redmi Note 14 4G (tanzanite) • Данные собираются из <a href="https://4pda.to/forum/index.php?showtopic=1107394" target="_blank" rel="noopener">темы 4PDA</a> • <a href="https://github.com/romagrisin847-afk/tanzanite" target="_blank" rel="noopener">GitHub</a></p>
+  </footer>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="modalTitle">Название</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;" id="modalSubtitle"></div>
+        </div>
+        <button class="modal-close" id="modalClose" type="button">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Ссылка скопирована</div>
 
   <script>
-    const FALLBACK_DATA = [
+    const WARN_TEXT = 'Внимание! Прошивка этого авторства может вызвать тяжелые последствия: "кирпич" или ещё хуже. Не рекомендуется к установке!';
+
+    const DEFAULT_DATA = [
       {
+        id: "pixelos-17-0-post3622",
+        slug: "pixelos-17-0-gms-unofficial-android-17-qpr0-post3622",
+        title: "PixelOS 17.0 | GMS | UNOFFICIAL | Android 17 QPR0",
+        category: "Неофициальные",
+        subtag: "Android 17",
+        android: "Android 17",
+        author: "shsh4",
+        updated: "11/12/2026",
+        url: "https://4pda.to/forum/index.php?showtopic=1107394&st=3620#entry146489135",
+        download_url: "https://4pda.to/forum/index.php?showtopic=1107394&st=3620#entry146489135",
+        is4pda: true,
+        needReg: true,
+        unsafe: false,
+        description: "PixelOS 17.0 на базе Android 17 QPR0 с GMS. Обновление от 11/12/2026.",
+        changes: "• Обновлён до Android 17 QPR0\n• Патч безопасности 01.12.2026\n• Ядро 5.10.269\n• Исправлены мелкие баги",
+        install_guide: "1. Скачайте прошивку и проверьте контрольную сумму\n2. Загрузитесь в рекавери (OrangeFox / TWRP)\n3. Сделайте бэкап и формат data\n4. Прошейте ZIP прошивки\n5. Перезагрузитесь в систему",
+        screenshots: [],
+        doc_file: "docs/pixelos-17-0-gms-unofficial-android-17-qpr0-post3622.md"
+      },
+      {
+        id: "halcyon-17-post1",
+        slug: "halcyon-17-0-calla-beta-vanilla-gms-official-android-17-post1",
         title: "Halcyon 17.0 Calla Beta | VANILLA/GMS | OFFICIAL | Android 17",
         category: "Неофициальные",
         subtag: "Android 17",
+        android: "Android 17",
+        author: "nathanzero00",
+        updated: "16.12.2026",
         url: "https://hlcyn.org",
+        download_url: "https://hlcyn.org",
         is4pda: false,
         needReg: false,
-        author: "nathanzero00",
-        unsafe: false
+        unsafe: false,
+        description: "Официальная сборка Halcyon 17.0 Calla Beta для tanzanite.",
+        changes: "",
+        install_guide: "",
+        screenshots: [],
+        doc_file: "docs/halcyon-17-0-calla-beta-vanilla-gms-official-android-17-post1.md"
       },
       {
+        id: "orangefox-r11-3",
+        slug: "orangefox-recovery-r11-3-tanzanite",
         title: "OrangeFox Recovery R11.3 (tanzanite)",
         category: "Рекавери / Ядра",
         subtag: "Recovery",
-        url: "https://4pda.to",
+        android: "",
+        author: null,
+        updated: "",
+        url: "https://4pda.to/forum/index.php?showtopic=1107394",
+        download_url: "https://4pda.to/forum/index.php?showtopic=1107394",
         is4pda: true,
         needReg: true,
-        author: null,
-        unsafe: false
+        unsafe: false,
+        description: "Кастомное рекавери OrangeFox R11.3 для Redmi Note 14 4G.",
+        changes: "",
+        install_guide: "Прошивается через fastboot: fastboot flash recovery orangefox.img",
+        screenshots: [],
+        doc_file: "docs/orangefox-recovery-r11-3-tanzanite.md"
       },
       {
+        id: "root-guide",
+        slug: "poluchenie-root-prav-magisk-ksu-apatch",
         title: "Получение root прав (путём патчинга Magisk / KSU / APatch)",
         category: "Инструкции",
         subtag: "Гайд",
-        url: "https://4pda.to",
+        android: "",
+        author: "Куратор темы",
+        updated: "",
+        url: "https://4pda.to/forum/index.php?showtopic=1107394",
+        download_url: "https://4pda.to/forum/index.php?showtopic=1107394",
         is4pda: true,
         needReg: true,
-        author: "Куратор темы",
-        unsafe: false
+        unsafe: false,
+        description: "Пошаговая инструкция по получению root-прав на tanzanite.",
+        changes: "",
+        install_guide: "1. Скачайте Magisk / KernelSU / APatch\n2. Распакуйте boot.img из прошивки\n3. Пропатчите boot.img в приложении\n4. Прошейте патченный boot через fastboot\n5. Перезагрузитесь",
+        screenshots: [],
+        doc_file: "docs/poluchenie-root-prav-magisk-ksu-apatch.md"
       }
     ];
 
-    let allData = FALLBACK_DATA;
+    let allData = [];
     let currentCategory = 'ALL';
+    let currentSort = 'default';
+    let currentView = 'grid';
+    let searchQuery = '';
 
-    const WARN_TEXT = 'Внимание! Прошивка этого авторства может вызвать тяжелые последствия: "кирпич" или еще хуже. Не рекомендуется к установке!';
     const listEl = document.getElementById('firmwareList');
     const searchInput = document.getElementById('searchInput');
-    const tagBtns = document.querySelectorAll('.tag-btn');
+    const searchClear = document.getElementById('searchClear');
+    const sortSelect = document.getElementById('sortSelect');
+    const chipsRow = document.getElementById('chipsRow');
+    const menuWrap = document.getElementById('menuWrap');
+    const menuTrigger = document.getElementById('menuTrigger');
+    const menuTriggerLabel = document.getElementById('menuTriggerLabel');
+    const menuPopover = document.getElementById('menuPopover');
+    const toastEl = document.getElementById('toast');
+
+    const modalOverlay = document.getElementById('modalOverlay');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalSubtitle = document.getElementById('modalSubtitle');
+    const modalBody = document.getElementById('modalBody');
+    const modalFooter = document.getElementById('modalFooter');
+    const modalClose = document.getElementById('modalClose');
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getCategories() {
+      const map = new Map();
+      allData.forEach(item => {
+        const c = item.category || 'Разное';
+        map.set(c, (map.get(c) || 0) + 1);
+      });
+      return map;
+    }
+
+    function renderChips() {
+      const cats = getCategories();
+      const list = ['ALL', ...Array.from(cats.keys())];
+      chipsRow.innerHTML = list.map(cat => {
+        const label = cat === 'ALL' ? 'Все' : cat;
+        const active = currentCategory === cat ? 'active' : '';
+        return `<button class="tag-btn ${active}" data-cat="${escapeHtml(cat)}">${escapeHtml(label)}</button>`;
+      }).join('');
+
+      chipsRow.querySelectorAll('.tag-btn').forEach(btn => {
+        btn.addEventListener('click', () => setCategory(btn.getAttribute('data-cat')));
+      });
+    }
+
+    function renderMenu() {
+      const cats = getCategories();
+      const items = [
+        { key: 'ALL', label: 'Все категории', count: allData.length },
+        ...Array.from(cats.entries()).map(([k, v]) => ({ key: k, label: k, count: v }))
+      ];
+
+      menuPopover.innerHTML = items.map(it => `
+        <button class="menu-item ${currentCategory === it.key ? 'active' : ''}" data-cat="${escapeHtml(it.key)}" type="button">
+          <span>${escapeHtml(it.label)}</span>
+          <span class="menu-item-count">${it.count}</span>
+        </button>
+      `).join('');
+
+      menuPopover.querySelectorAll('.menu-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setCategory(btn.getAttribute('data-cat'));
+          menuWrap.classList.remove('open');
+        });
+      });
+
+      const active = items.find(i => i.key === currentCategory);
+      menuTriggerLabel.textContent = active ? active.label : 'Все категории';
+    }
+
+    function setCategory(cat) {
+      currentCategory = cat;
+      renderChips();
+      renderMenu();
+      renderList();
+      const target = document.getElementById('firmwares');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function sortItems(items) {
+      const copy = [...items];
+      if (currentSort === 'title') {
+        copy.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'ru'));
+      } else if (currentSort === 'category') {
+        copy.sort((a, b) => (a.category || '').localeCompare(b.category || '', 'ru'));
+      } else if (currentSort === 'updated') {
+        copy.sort((a, b) => (b.updated || '').localeCompare(a.updated || ''));
+      }
+      return copy;
+    }
+
+    function updateStats() {
+      document.getElementById('statTotal').textContent = allData.length;
+      document.getElementById('statRoms').textContent = allData.filter(i => (i.category || '').toLowerCase().includes('прош') || (i.category || '').includes('Официальные') || (i.category || '').includes('Неофициальные') || (i.category || '').includes('Локализованные') || (i.category || '').includes('Портированные')).length;
+      document.getElementById('statGuides').textContent = allData.filter(i => i.category === 'Инструкции').length;
+      document.getElementById('statScreens').textContent = allData.reduce((acc, i) => acc + ((i.screenshots && i.screenshots.length) || 0), 0);
+    }
 
     function renderList() {
-      const q = searchInput.value.toLowerCase().trim();
+      const q = searchQuery.toLowerCase().trim();
+
       const filtered = allData.filter(item => {
         const matchCat = currentCategory === 'ALL' || item.category === currentCategory;
-        const fullText = `${item.title} ${item.category} ${item.subtag} ${item.author || ''}`.toLowerCase();
+        const fullText = `${item.title} ${item.category} ${item.subtag || ''} ${item.android || ''} ${item.author || ''} ${item.description || ''}`.toLowerCase();
         return matchCat && fullText.includes(q);
       });
 
-      if (filtered.length === 0) {
-        listEl.innerHTML = '<div class="status-msg">Ничего не найдено. Попробуйте изменить запрос или категорию.</div>';
+      const sorted = sortItems(filtered);
+      updateStats();
+
+      if (sorted.length === 0) {
+        listEl.innerHTML = `<div class="status-box">Ничего не найдено. Попробуйте изменить запрос или выбрать другую категорию.</div>`;
         return;
       }
 
-      listEl.innerHTML = filtered.map(item => {
-        const isUnsafe = item.unsafe || /anotherside551/i.test(`${item.title} ${item.author || ''}`);
+      listEl.className = `fw-list ${currentView === 'grid' ? 'grid-view' : 'list-view'}`;
+
+      listEl.innerHTML = sorted.map((item, idx) => {
+        const isUnsafe = Boolean(item.unsafe) || /anotherside551/i.test(`${item.title} ${item.author || ''}`);
+        const screens = Array.isArray(item.screenshots) ? item.screenshots : [];
+        const coverImg = item.logo || screens[0] || '';
+        const delay = Math.min(idx * 35, 350);
+
         return `
-        <div class="firmware-item ${isUnsafe ? 'is-unsafe' : ''}">
-          <div>
-            <div class="fw-badges">
-              <span class="badge badge-cat">${item.category}</span>
-              ${item.subtag && item.subtag !== item.category ? `<span class="badge badge-sub">${item.subtag}</span>` : ''}
-              ${item.author ? `<span class="badge badge-author">Автор: ${item.author}</span>` : ''}
-              ${item.needReg ? `<span class="badge badge-reg">Требуется регистрация на 4PDA</span>` : ''}
-            </div>
-            <div class="fw-title">${item.title}</div>
-            ${isUnsafe ? `
-              <div class="warn-banner">
-                <img src="images/Warning.png" alt="!" class="warn-icon">
-                <span>${WARN_TEXT}</span>
+          <article class="fw-card ${isUnsafe ? 'is-unsafe' : ''}" style="animation-delay:${delay}ms" data-id="${escapeHtml(item.id || item.slug || idx)}">
+            <div class="fw-cover">
+              ${coverImg ? `<img src="${escapeHtml(coverImg)}" alt="" loading="lazy" onerror="this.parentElement.innerHTML='<div class=\\'fw-cover-placeholder\\'>TANZANITE</div>'">` : `<div class="fw-cover-placeholder">TANZANITE</div>`}
+              <div class="fw-cover-top">
+                <span class="badge badge-cat">${escapeHtml(item.category || 'Разное')}</span>
+                ${item.subtag ? `<span class="badge badge-sub">${escapeHtml(item.subtag)}</span>` : ''}
               </div>
-            ` : ''}
-          </div>
-          <a href="${item.url}" target="_blank" rel="noopener"
-             class="fw-download ${isUnsafe ? 'btn-unsafe' : ''}"
-             ${isUnsafe ? `onclick="return confirm('${WARN_TEXT.replace(/"/g, '&quot;')}')"` : ''}>
-            <img src="images/Download.png" alt="" class="btn-icon">
-            ${item.is4pda ? 'Открыть на 4PDA' : 'Перейти / Скачать'}
-          </a>
-        </div>
-      `}).join('');
+            </div>
+
+            <div class="fw-body">
+              <div class="fw-meta">
+                ${item.android ? `<span class="badge badge-android">${escapeHtml(item.android)}</span>` : ''}
+                ${item.author ? `<span class="badge badge-author">Автор: ${escapeHtml(item.author)}</span>` : ''}
+                ${item.needReg ? `<span class="badge badge-reg">Нужна регистрация 4PDA</span>` : ''}
+              </div>
+
+              <h3 class="fw-title">${escapeHtml(item.title || 'Без названия')}</h3>
+
+              ${item.description ? `<div class="fw-excerpt">${escapeHtml(item.description)}</div>` : ''}
+
+              ${screens.length > 0 ? `
+                <div class="fw-screens">
+                  ${screens.slice(0, 5).map(src => `<img class="fw-screen-thumb" src="${escapeHtml(src)}" alt="" loading="lazy" data-preview="${escapeHtml(src)}">`).join('')}
+                </div>
+              ` : ''}
+
+              ${isUnsafe ? `
+                <div class="warn-banner">
+                  <img src="images/Warning.png" alt="!" style="width:20px;height:20px;object-fit:contain;flex-shrink:0" onerror="this.style.display='none'">
+                  <span>${WARN_TEXT}</span>
+                </div>
+              ` : ''}
+
+              <div class="fw-footer">
+                <div class="fw-actions">
+                  <button class="icon-btn details-btn" title="Подробнее" data-id="${escapeHtml(item.id || item.slug || idx)}">👁</button>
+                  <button class="icon-btn copy-btn" title="Скопировать ссылку" data-copy="${escapeHtml(item.url || '')}">🔗</button>
+                </div>
+
+                <a href="${escapeHtml(item.download_url || item.url || '#')}" target="_blank" rel="noopener"
+                   class="fw-download ${isUnsafe ? 'btn-unsafe' : ''}"
+                   ${isUnsafe ? `onclick="return confirm('${WARN_TEXT.replace(/'/g, "\\'")}')"` : ''}>
+                  <img src="images/Download.png" alt="" class="btn-icon" onerror="this.style.display='none'">
+                  ${item.is4pda ? 'Открыть' : 'Скачать'}
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const url = btn.getAttribute('data-copy');
+          try {
+            await navigator.clipboard.writeText(url);
+            showToast('Ссылка скопирована');
+          } catch {
+            showToast('Не удалось скопировать');
+          }
+        });
+      });
+
+      listEl.querySelectorAll('.details-btn, .fw-screen-thumb').forEach(el => {
+        el.addEventListener('click', () => {
+          const card = el.closest('.fw-card');
+          const id = el.getAttribute('data-id') || (card && card.getAttribute('data-id'));
+          openModalById(id);
+        });
+      });
     }
 
-    fetch('firmwares.json?v=' + Date.now())
-      .then(res => res.ok ? res.json() : Promise.reject())
-      .then(data => {
-        if (Array.isArray(data) && data.length > 0) {
-          allData = data;
-          renderList();
-        }
-      })
-      .catch(() => {});
+    function renderSimpleMarkdown(text) {
+      if (!text) return '';
+      let html = escapeHtml(text);
+      html = html.replace(/^### (.*)$/gm, '<h3 style="margin:12px 0 6px;font-size:14px">$1</h3>');
+      html = html.replace(/^## (.*)$/gm, '<h2 style="margin:14px 0 8px;font-size:16px">$1</h2>');
+      html = html.replace(/^# (.*)$/gm, '<h1 style="margin:16px 0 10px;font-size:18px">$1</h1>');
+      html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      html = html.replace(/`(.*?)`/g, '<code>$1</code>');
+      html = html.replace(/^\- (.*)$/gm, '<li>$1</li>');
+      html = html.replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>');
+      html = html.replace(/\n/g, '<br>');
+      return html;
+    }
 
-    renderList();
-    searchInput.addEventListener('input', renderList);
+    async function loadDocIfExists(item) {
+      if (!item) return '';
+      if (item.doc_html_url) {
+        try {
+          const r = await fetch(item.doc_html_url + '?v=' + Date.now());
+          if (r.ok) return await r.text();
+        } catch {}
+      }
+      if (item.doc_file) {
+        const mdUrl = item.doc_file.replace(/\.(md|html?)$/i, '.md') + '?v=' + Date.now();
+        const htmlUrl = item.doc_file.replace(/\.(md|html?)$/i, '.html') + '?v=' + Date.now();
+        try {
+          const rHtml = await fetch(htmlUrl);
+          if (rHtml.ok) return await rHtml.text();
+        } catch {}
+        try {
+          const rMd = await fetch(mdUrl);
+          if (rMd.ok) return renderSimpleMarkdown(await rMd.text());
+        } catch {}
+      }
+      return '';
+    }
 
-    tagBtns.forEach(btn => {
+    async function openModalById(id) {
+      const item = allData.find(x => String(x.id || x.slug) === String(id));
+      if (!item) return;
+
+      modalTitle.textContent = item.title || 'Без названия';
+      modalSubtitle.textContent = [item.category, item.android, item.updated ? `Обновлено: ${item.updated}` : ''].filter(Boolean).join(' • ');
+
+      const isUnsafe = Boolean(item.unsafe) || /anotherside551/i.test(`${item.title} ${item.author || ''}`);
+      const screens = Array.isArray(item.screenshots) ? item.screenshots : [];
+
+      let bodyHtml = '';
+
+      bodyHtml += `<div class="modal-badges">
+        <span class="badge badge-cat">${escapeHtml(item.category || 'Разное')}</span>
+        ${item.subtag ? `<span class="badge badge-sub">${escapeHtml(item.subtag)}</span>` : ''}
+        ${item.android ? `<span class="badge badge-android">${escapeHtml(item.android)}</span>` : ''}
+        ${item.author ? `<span class="badge badge-author">Автор: ${escapeHtml(item.author)}</span>` : ''}
+        ${item.needReg ? `<span class="badge badge-reg">Регистрация на 4PDA</span>` : ''}
+      </div>`;
+
+      if (isUnsafe) {
+        bodyHtml += `<div class="warn-banner">
+          <img src="images/Warning.png" alt="!" style="width:22px;height:22px;object-fit:contain" onerror="this.style.display='none'">
+          <span>${WARN_TEXT}</span>
+        </div>`;
+      }
+
+      if (item.description) {
+        bodyHtml += `<div class="modal-section"><h4>Описание</h4><div class="modal-text">${escapeHtml(item.description)}</div></div>`;
+      }
+
+      if (screens.length > 0) {
+        bodyHtml += `<div class="modal-section"><h4>Скриншоты</h4><div class="gallery">
+          ${screens.map(src => `<img src="${escapeHtml(src)}" alt="" loading="lazy" onclick="window.open(this.src,'_blank')">`).join('')}
+        </div></div>`;
+      }
+
+      if (item.changes) {
+        bodyHtml += `<div class="modal-section"><h4>Изменения</h4><div class="modal-text">${renderSimpleMarkdown(item.changes)}</div></div>`;
+      }
+
+      // Пытаемся подтянуть документ из docs/
+      const docHtml = await loadDocIfExists(item);
+      const guideText = docHtml || (item.install_guide ? renderSimpleMarkdown(item.install_guide) : '');
+
+      if (guideText) {
+        bodyHtml += `<div class="modal-section"><h4>Инструкция по установке / Документация</h4><div class="modal-text">${guideText}</div></div>`;
+      }
+
+      modalBody.innerHTML = bodyHtml;
+
+      modalFooter.innerHTML = `
+        <button class="icon-btn copy-btn" title="Скопировать ссылку" data-copy="${escapeHtml(item.url || '')}">🔗</button>
+        ${item.url ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener" class="btn btn-secondary">Источник / Пост</a>` : ''}
+        <a href="${escapeHtml(item.download_url || item.url || '#')}" target="_blank" rel="noopener" class="btn ${isUnsafe ? '' : ''}" style="${isUnsafe ? 'background:#ef4444;color:#fff;' : ''}">
+          <img src="images/Download.png" alt="" class="btn-icon" onerror="this.style.display='none'">
+          ${item.is4pda ? 'Открыть на 4PDA' : 'Скачать'}
+        </a>
+      `;
+
+      modalFooter.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(btn.getAttribute('data-copy'));
+            showToast('Ссылка скопирована');
+          } catch {
+            showToast('Не удалось скопировать');
+          }
+        });
+      });
+
+      modalOverlay.classList.add('open');
+    }
+
+    function closeModal() {
+      modalOverlay.classList.remove('open');
+    }
+
+    modalClose.addEventListener('click', closeModal);
+    modalOverlay.addEventListener('click', e => {
+      if (e.target === modalOverlay) closeModal();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    menuTrigger.addEventListener('click', e => {
+      e.stopPropagation();
+      menuWrap.classList.toggle('open');
+    });
+    document.addEventListener('click', e => {
+      if (!menuWrap.contains(e.target)) menuWrap.classList.remove('open');
+    });
+
+    searchInput.addEventListener('input', () => {
+      searchQuery = searchInput.value;
+      searchClear.classList.toggle('show', searchQuery.length > 0);
+      renderList();
+    });
+    searchClear.addEventListener('click', () => {
+      searchInput.value = '';
+      searchQuery = '';
+      searchClear.classList.remove('show');
+      renderList();
+    });
+
+    sortSelect.addEventListener('change', () => {
+      currentSort = sortSelect.value;
+      renderList();
+    });
+
+    document.querySelectorAll('.view-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        tagBtns.forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        currentCategory = btn.getAttribute('data-cat');
+        currentView = btn.getAttribute('data-view');
         renderList();
       });
     });
-  </script>
 
+    function initData(data) {
+      allData = (Array.isArray(data) && data.length > 0) ? data : DEFAULT_DATA;
+      renderChips();
+      renderMenu();
+      renderList();
+    }
+
+    fetch('firmwares.json?v=' + Date.now(), { cache: 'no-store' })
+      .then(res => res.ok ? res.json() : Promise.reject())
+      .then(data => initData(data))
+      .catch(() => initData(DEFAULT_DATA));
+  </script>
 </body>
 </html>
